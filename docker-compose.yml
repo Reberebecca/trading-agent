@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      TRADING_AGENT_MODE: paper
+      TRADING_AGENT_ENABLE_LIVE: "false"
+      TRADING_AGENT_DATABASE_URL: sqlite:////app/data/trading.db
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    command: uvicorn trading_agent.app:app --host 0.0.0.0 --port 8000
+
+  postgres:
+    image: postgres:16
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: trader
+      POSTGRES_PASSWORD: trader
+      POSTGRES_DB: trading
+    ports:
+      - "5432:5432"

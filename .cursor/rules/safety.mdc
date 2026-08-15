@@ -1,0 +1,13 @@
+---
+description: Safety rules for the Trading Agent. Never skip these.
+alwaysApply: true
+---
+
+# Trading Agent safety
+
+- Default is dry-run / paper / shadow / backtest. Do not place live Robinhood orders.
+- Never trade the user's existing phone / primary Robinhood account.
+- Never use unofficial Robinhood libraries.
+- Risk limits are hard caps. Agents cannot override HardRiskGateway.
+- Do not store Robinhood passwords or tokens in the repo.
+- Do not claim the system guarantees profit.

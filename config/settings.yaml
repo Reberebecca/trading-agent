@@ -1,0 +1,42 @@
+mode: paper
+account_id: paper-local
+starting_cash: 10000
+universe:
+  - SPY
+  - QQQ
+  - IWM
+  - TLT
+  - GLD
+poll_seconds: 60
+lookback_bars: 20
+fractional_kelly: 0.25
+vol_target: 0.10
+slippage_bps: 5.0
+spread_bps: 4.0
+fee_bps: 0.0
+latency_bars: 1
+log_level: INFO
+enable_llm_agents: false
+
+risk:
+  max_position_pct: 0.10
+  max_single_name_exposure: 0.15
+  max_sector_exposure: 0.40
+  max_gross_exposure: 1.00
+  max_net_exposure: 1.00
+  max_leverage: 1.00
+  max_order_notional: 500
+  max_daily_loss: 50
+  max_weekly_loss: 150
+  max_drawdown: 0.08
+  max_turnover: 2.0
+  max_orders_per_minute: 6
+  max_repeated_orders: 3
+  max_spread_bps: 20
+  min_adv_notional: 1000000
+  max_data_age_seconds: 120
+  max_forecast_age_seconds: 300
+  max_model_uncertainty: 0.80
+  max_correlated_exposure: 0.50
+  earnings_blackout: true
+  news_event_blackout: false
