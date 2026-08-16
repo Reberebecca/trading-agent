@@ -125,7 +125,13 @@ class PortfolioEngine:
             if abs(delta) < min_trade_notional:
                 continue
             side = Side.BUY if delta > 0 else Side.SELL
-            qty = abs(delta) / px
+            cap = self.settings.risk.max_order_notional
+            notional = min(abs(delta), cap)
+            if side == Side.SELL:
+                notional = min(notional, max(cur, 0.0))
+            if notional < min_trade_notional:
+                continue
+            qty = notional / px
             intent_id = new_id("int")
             key = idempotency_key(intent_id, pos.symbol, side.value, qty)
             out.append(
@@ -134,7 +140,7 @@ class PortfolioEngine:
                     timestamp=utcnow(),
                     symbol=pos.symbol,
                     side=side,
-                    notional=abs(delta),
+                    notional=notional,
                     quantity=qty,
                     strategy_id="portfolio",
                     idempotency_key=key,

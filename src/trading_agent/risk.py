@@ -37,6 +37,10 @@ class HardRiskGateway:
         self.broker_ok: bool = True
         self.reconcile_ok: bool = True
         self.cash_ok: bool = True
+        self._session_day = None
+        self._session_week = None
+        self._day_start_equity: float = settings.starting_cash
+        self._week_start_equity: float = settings.starting_cash
 
     def engage_kill(self, reason: str) -> None:
         self.kill = True
@@ -56,6 +60,29 @@ class HardRiskGateway:
         if self.peak_equity <= 0:
             return 0.0
         return max(0.0, (self.peak_equity - equity) / self.peak_equity)
+
+    def advance_clock(self, now: datetime, equity: float) -> None:
+        """Roll daily/weekly counters. Call once per bar with the bar timestamp."""
+        day = now.date()
+        week = now.isocalendar()[:2]
+        if self._session_day is None:
+            self._session_day = day
+            self._session_week = week
+            self._day_start_equity = equity
+            self._week_start_equity = equity
+        elif day != self._session_day:
+            self._session_day = day
+            self._day_start_equity = equity
+            self.daily_pnl = 0.0
+            self.turnover = 0.0
+            self._repeats.clear()
+            self._order_times.clear()
+        if self._session_week is None or week != self._session_week:
+            self._session_week = week
+            self._week_start_equity = equity
+            self.weekly_pnl = 0.0
+        self.daily_pnl = equity - self._day_start_equity
+        self.weekly_pnl = equity - self._week_start_equity
 
     def evaluate(
         self,

@@ -93,6 +93,7 @@ class FeatureSnapshot(StrictModel):
     rsi: float | None = None
     realized_vol: float | None = None
     overnight_return: float | None = None
+    lookback_return: float | None = None
     volume_ratio: float | None = None
     extras: dict[str, float] = Field(default_factory=dict)
 

@@ -73,9 +73,8 @@ class TechnicalAgent(Agent):
 
     def run(self, features: dict[str, FeatureSnapshot]) -> list[StrategySignal]:
         out: list[StrategySignal] = []
-        for feat in features.values():
-            for strat in self.strategies:
-                out.append(strat.generate(feat))
+        for strat in self.strategies:
+            out.extend(strat.generate_universe(features))
         return out
 
 
@@ -109,6 +108,8 @@ class AdversarialCriticAgent(Agent):
             invalidators = []
             if regime == Regime.HIGH_VOL and sig.strategy_id.startswith("mean_reversion"):
                 invalidators.append("high_vol_mean_reversion_fragile")
+            if regime == Regime.RISK_OFF and sig.strategy_id.startswith("relative_value"):
+                invalidators.append("risk_off_relative_value_fragile")
             if sig.features.spread if False else False:
                 pass
             if sig.confidence < 0.35:
