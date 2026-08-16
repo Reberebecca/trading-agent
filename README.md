@@ -8,7 +8,7 @@ This software does **not** guarantee profits. It can lose money. Default mode ne
 
 - Typed schemas for snapshots, signals, intents, risk, orders, fills, accounts
 - 8 agents with non-overlapping jobs (most are deterministic code, not LLM chat)
-- 4 strategies: mean reversion, dual-MA momentum, overnight drift, cross-sectional momentum
+- 5 strategies: mean reversion, dual-MA momentum, overnight drift, cross-sectional momentum, long-only relative value
 - Shared live/backtest signal code
 - Portfolio engine: volatility targeting + **fractional** Kelly (never full Kelly)
 - Deterministic hard-risk gateway (position, loss, drawdown, stale data, kill switch, …)

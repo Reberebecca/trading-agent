@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from trading_agent.risk import HardRiskGateway
 from trading_agent.schemas import Mode, Side
 from tests.conftest import intent, make_exec, mem_settings
@@ -67,3 +69,16 @@ def test_wide_spread():
         intent(), broker.account(), 100, settings.risk.max_spread_bps + 1, 1e12, 0, 0.1
     )
     assert not decision.allowed
+
+
+def test_clock_resets_repeats_next_day():
+    settings = mem_settings()
+    risk = HardRiskGateway(settings)
+    day = datetime(2024, 1, 3, 15, 30)
+    risk.advance_clock(day, 10_000)
+    risk._repeats["SPY:buy"] = 3
+    risk.turnover = 1.5
+    risk.advance_clock(day + timedelta(days=1), 9_900)
+    assert risk._repeats == {}
+    assert risk.turnover == 0.0
+    assert risk.daily_pnl == 0.0

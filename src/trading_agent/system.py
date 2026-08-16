@@ -129,8 +129,11 @@ class TradingSystem:
             critic = self.orch.critic.run(signals, regime)
         if news:
             self.orch.news.run(news)
-        blocked = {c.symbol for c in critic if c.invalidators and c.signal.value == "flat"}
-        live_signals = [s for s in signals if s.symbol not in blocked]
+        live_signals = [
+            s
+            for s, c in zip(signals, critic, strict=True)
+            if not (c.invalidators and c.signal.value == "flat")
+        ]
         target = self.portfolio.build(
             account, live_signals, critic, self.orch.reputations(), prices, self.risk.drawdown(account.equity)
         )

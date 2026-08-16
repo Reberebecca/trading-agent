@@ -92,7 +92,9 @@ class ExecutionService:
         data_age_seconds: float,
         uncertainty: float,
         shadow: bool = False,
+        now: datetime | None = None,
     ) -> tuple[RiskDecision, ExecutableOrder | None]:
+        now = now or utcnow()
         if intent.idempotency_key in self.seen_keys:
             decision = RiskDecision(
                 allowed=False,
@@ -124,6 +126,7 @@ class ExecutionService:
             data_age_seconds=data_age_seconds,
             forecast_age_seconds=0.0,
             uncertainty=uncertainty,
+            now=now,
         )
         self.bus.publish("risk_decision", decision.model_dump(mode="json"))
         order = ExecutableOrder(

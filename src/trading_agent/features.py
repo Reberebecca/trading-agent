@@ -47,6 +47,9 @@ def compute_features(symbol: str, closes: pd.Series, volumes: pd.Series | None, 
     overnight = None
     if len(closes) >= 2:
         overnight = float(closes.iloc[-1] / closes.iloc[-2] - 1)
+    lookback_return = None
+    if len(window) >= 2 and float(window.iloc[0]) > 0:
+        lookback_return = float(window.iloc[-1] / window.iloc[0] - 1)
     vol_ratio = None
     if volumes.notna().sum() >= lookback:
         vol_ratio = float(volumes.iloc[-1] / max(volumes.iloc[-lookback:].mean(), 1e-9))
@@ -66,6 +69,7 @@ def compute_features(symbol: str, closes: pd.Series, volumes: pd.Series | None, 
         rsi=rsi,
         realized_vol=vol,
         overnight_return=overnight,
+        lookback_return=lookback_return,
         volume_ratio=vol_ratio,
     )
 
